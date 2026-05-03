@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Atul Cake & Bakers | Full Project Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --gold: #FFD700; --dark: #0a0a0a; --pink: #ff477e; --white: #ffffff; --green: #25D366; }
+        body { font-family: 'Poppins', sans-serif; background: var(--dark); color: var(--white); margin: 0; text-align: center; overflow-x: hidden; width: 100%; }
+        
+        header { padding: 12px 15px; background: #000; border-bottom: 2px solid var(--gold); position: sticky; top: 0; z-index: 2000; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-family: 'Playfair Display', serif; color: var(--gold); margin: 0; font-size: 16px; text-transform: uppercase; }
+        .nav-link { color: var(--gold); font-size: 20px; cursor: pointer; }
+
+        .tabs-container { padding: 10px; display: flex; overflow-x: auto; gap: 8px; background: #1a1a1a; scrollbar-width: none; }
+        .tab { background: rgba(255,255,255,0.05); padding: 10px 18px; border-radius: 20px; border: 1px solid #444; color: #bbb; font-size: 11px; cursor: pointer; white-space: nowrap; }
+        .tab.active-cat { background: var(--gold); color: #000; font-weight: bold; }
+
+        .hero { width: 100%; height: 350px; position: relative; overflow: hidden; }
+        .slide { position: absolute; width: 100%; height: 100%; opacity: 0; transition: 1s; background-size: cover; background-position: center; }
+        .slide.active { opacity: 1; }
+
+        .flavor-menu { display: none; padding: 12px; background: #222; border-bottom: 1px solid #444; }
+        .flavor-item.active-flavor { background: var(--pink) !important; color: white !important; }
+
+        #orderSection { display: none; padding: 15px; width: 100%; box-sizing: border-box; max-width: 500px; margin: 0 auto; }
+        .main-img-box img { width: 100%; border-radius: 12px; border: 2px solid #333; height: 320px; object-fit: cover; cursor: zoom-in; }
+        
+        .thumb-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 15px 0; }
+        .thumb { border: 2px solid transparent; border-radius: 6px; cursor: pointer; overflow: hidden; background: #2a2a2a; aspect-ratio: 1; }
+        .thumb.active-design { border-color: var(--pink); border-width: 2px; }
+
+        .price { font-size: 28px; font-weight: bold; color: #ff6b6b; margin: 10px 0; }
+        .weight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 15px 0; }
+        .w-btn { padding: 10px; background: #333; color: white; border: 1px solid #555; border-radius: 6px; font-size: 11px; cursor: pointer; }
+        .w-btn.selected-w { background: var(--gold); color: black; font-weight: bold; }
+
+        .btn-action { width: 100%; padding: 14px; border-radius: 10px; border: none; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
+
+        .modal { display: none; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); padding: 20px 10px; overflow-y: auto; }
+        .modal-content { background: #111; padding: 15px; border-radius: 12px; border: 1px solid var(--gold); margin: auto; max-width: 400px; }
+        .pay-opt { border: 1px solid #444; padding: 12px; margin: 8px 0; border-radius: 8px; text-align: left; display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+        .pay-opt.selected { border-color: var(--gold); background: rgba(255, 215, 0, 0.1); }
+
+        footer { background: #000; padding: 20px; border-top: 1px solid #333; margin-top: 20px; }
+        .delivery-info { color: #ff477e; font-weight: bold; margin-top: 8px; font-size: 12px; border: 1px dashed #ff477e; padding: 6px; display: inline-block; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-link" onclick="location.reload()"><i class="fas fa-home"></i></div>
+    <h1>Atul Cake & Bakers</h1>
+    <div class="nav-link" onclick="openCart()" style="position:relative;">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cartCount" style="position:absolute; top:-8px; right:-8px; background:var(--pink); border-radius:50%; padding:1px 5px; font-size:9px; color:white;">0</span>
+    </div>
+</header>
+
+<div class="tabs-container">
+    <div class="tab" onclick="setCat('Birthday', this)">Birthday</div>
+    <div class="tab" onclick="setCat('Anniversary', this)">Anniversary</div>
+    <div class="tab" onclick="setCat('Wedding', this)">Wedding</div>
+    <div class="tab" onclick="setCat('Engagement', this)">Engagement</div>
+    <div class="tab" onclick="setCat('Customized', this)">Customized</div>
+    <div class="tab" onclick="setCat('Baby Shower', this)">Baby Shower</div>
+</div>
+
+<div class="hero" id="hero">
+    <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1578985545062-69928b1d9587')"></div>
+    <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1535141192574-5d4897c12636')"></div>
+</div>
+
+<div id="flavorMenu" class="flavor-menu">
+    <div class="tab flavor-item" style="display:inline-block; margin:3px;" onclick="setFlavor('Vanilla', this)">Vanilla</div>
+    <div class="tab flavor-item" style="display:inline-block; margin:3px;" onclick="setFlavor('Chocolate', this)">Chocolate</div>
+    <div class="tab flavor-item" style="display:inline-block; margin:3px;" onclick="setFlavor('Rasmalai', this)">Rasmalai</div>
+    <div class="tab flavor-item" style="display:inline-block; margin:3px;" onclick="setFlavor('Butterscotch', this)">Butterscotch</div>
+    <div class="tab flavor-item" style="display:inline-block; margin:3px;" onclick="setFlavor('Red Velvet', this)">Red Velvet</div>
+    <div class="tab flavor-item" style="display:inline-block; margin:3px;" onclick="setFlavor('Pineapple', this)">Pineapple</div>
+    <div class="tab flavor-item" style="display:inline-block; margin:3px;" onclick="setFlavor('Strawberry', this)">Strawberry</div>
+</div>
+
+<div id="orderSection">
+    <div class="main-img-box" onclick="document.getElementById('zModal').style.display='flex'"><img id="mainImg" src=""></div>
+    <div class="thumb-grid" id="gallery"></div>
+    <h3 id="pTitle" style="color:var(--gold); text-align: left; font-size: 18px;"></h3>
+    <div class="price">₹<span id="priceVal">250</span></div>
+    <div class="weight-grid" id="weightBox"></div>
+    <button class="btn-action" style="background:var(--gold); color: black;" onclick="addToCart()">ADD TO CART</button>
+</div>
+
+<div id="cartModal" class="modal">
+    <div class="modal-content">
+        <h2 style="color:var(--gold); font-size: 18px;">Order Details <span onclick="closeCart()" style="float:right; cursor:pointer;">&times;</span></h2>
+        <div id="cartList" style="text-align:left; margin-bottom:10px; font-size: 13px;"></div>
+        <hr>
+        <h3>Total: ₹<span id="totalPrice">0</span></h3>
+        <div class="pay-opt" id="optUPI" onclick="sPay='Online UPI'; updatePayUI(this)"><i class="fas fa-mobile-alt"></i> Online UPI</div>
+        <div class="pay-opt" id="optCash" onclick="sPay='Cash/Offline'; updatePayUI(this)"><i class="fas fa-money-bill-wave"></i> Cash on Delivery</div>
+        <button class="btn-action" style="background:var(--green); color:white; margin-top:15px;" onclick="checkout()">CONFIRM ON WHATSAPP</button>
+    </div>
+</div>
+
+<div id="zModal" class="modal" style="display:none; align-items:center; justify-content:center; padding:0;" onclick="this.style.display='none'">
+    <img id="zImg" style="max-width:95%; max-height:90%; border:1px solid var(--gold);">
+</div>
+
+<footer>
+    <div style="color:var(--gold); font-weight:bold; font-size: 13px;"><i class="fas fa-map-marker-alt"></i> अतुल केक बेकर्स, पाटन, दुर्ग (छ.ग.)</div>
+    <div class="delivery-info">✨ ₹99 से ऊपर फ्री डिलीवरी (पाटन 3km) ✨</div>
+    <div style="font-size:16px; color:var(--green); margin-top:10px;"><i class="fab fa-whatsapp"></i> 9682386150</div>
+</footer>
+
+<script>
+    /* ==========================================================
+       भाई! यहाँ मैंने बर्थडे वनीला के लिए पूरे 20 फोटो नाम लिख दिए हैं
+       तुझे बस अपनी फोटो का नाम यही रखना है (जैसे v_bday1.jpg)
+       ========================================================== */
+    const cakeData = {
+        'Birthday': {
+            'Vanilla': [
+                'v_bday1.jpeg', 'v_bday2.jpeg', 'v_bday3.jpeg', 'v_bday4.jpeg', 'v_bday5.jpeg',
+                'v_bday6.jpeg', 'v_bday7.jpeg', 'v_bday8.jpeg', 'v_bday9.jpeg', 'v_bday10.jpeg',
+                'v_bday11.jpeg', 'v_bday12.jpeg', 'v_bday13.jpeg', 'v_bday14.jpeg', 'v_bday15.jpeg',
+                'v_bday16.jpeg', 'v_bday17.jpeg', 'v_bday18.jpeg', 'v_bday19.jpeg', 'v_bday20.jpeg'
+            ],
+            'Chocolate': ['c_bday1.jpg', 'c_bday2.jpg', 'c_bday3.jpg', 'c_bday4.jpg', 'c_bday5.jpg',
+                'c_bday6.jpg', 'c_bday7.jpg', 'c_bday8.jpg', 'c_bday9.jpg', 'c_bday10.jpg',
+                'c_bday11.jpg', 'c_bday12.jpg', 'c_bday13.jpg', 'c_bday14.jpg', 'c_bday15.jpg',
+                'c_bday16.jpg', 'c_bday17.jpg', 'c_bday18.jpg', 'c_bday19.jpg', 'c_bday20.jpg'],
+            'Rasmalai': ['r_bday1.jpeg', 'r_bday2.jpg', 'r_bday3.jpg', 'r_bday4.jpg', 'r_bday5.jpg',
+                'r_bday6.jpg', 'r_bday7.jpg', 'r_bday8.jpg', 'r_bday9.jpg', 'r_bday10.jpg',
+                'r_bday11.jpg', 'r_bday12.jpg', 'r_bday13.jpg', 'r_bday14.jpg', 'r_bday15.jpg',
+                'r_bday16.jpg', 'r_bday17.jpg', 'r_bday18.jpg', 'r_bday19.jpg', 'r_bday20.jpg'],
+            'Butterscotch': ['b_bday1.jpg'],
+            'Red Velvet': ['rv_bday1.jpg'],
+            'Pineapple': ['p_bday1.jpg'],
+            'Strawberry': ['s_bday1.jpg']
+        },
+        'Anniversary': {
+            'Vanilla': ['v_ann1.jpg', 'v_ann2.jpg'],
+            'Chocolate': ['c_ann1.jpg']
+        },
+        'Wedding': {
+            'Vanilla': ['v_wed1.jpg']
+        }
+    };
+
+    let cart = [], sCat = "", sFlavor = "", sW = "0.5 lb", sP = 250, sImg = "", sDesign = 1, sPay = "Cash/Offline";
+
+    let si = 0; const slides = document.querySelectorAll('.slide');
+    setInterval(() => { slides[si].classList.remove('active'); si = (si + 1) % slides.length; slides[si].classList.add('active'); }, 4000);
+
+    function setCat(c, el) { 
+        sCat = c; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active-cat')); el.classList.add('active-cat');
+        document.getElementById('flavorMenu').style.display = 'block'; document.getElementById('hero').style.display = 'none';
+        document.getElementById('orderSection').style.display = 'none'; 
+    }
+
+    function setFlavor(f, el) {
+        sFlavor = f; document.querySelectorAll('.flavor-item').forEach(i => i.classList.remove('active-flavor')); el.classList.add('active-flavor');
+        document.getElementById('orderSection').style.display = 'block';
+        document.getElementById('pTitle').innerText = sCat + " - " + f;
+        loadGallery(sCat, f); loadWeights(); window.scrollTo({top: 400, behavior:'smooth'});
+    }
+
+    function loadGallery(cat, flavor) {
+        let g = document.getElementById('gallery'); g.innerHTML = "";
+        let images = (cakeData[cat] && cakeData[cat][flavor]) ? cakeData[cat][flavor] : ['https://via.placeholder.com/600?text=Design_1'];
+        
+        images.forEach((url, idx) => {
+            let div = document.createElement('div');
+            div.className = "thumb";
+            if(idx === 0) div.classList.add('active-design');
+            div.onclick = function() { setD(idx + 1, url, this); };
+            div.innerHTML = `<img src="${url}" style="width:100%">`;
+            g.appendChild(div);
+        });
+        setD(1, images[0]);
+    }
+
+    function setD(num, url, el) { 
+        sDesign = num; sImg = url;
+        document.getElementById('mainImg').src = url; document.getElementById('zImg').src = url;
+        if(el) { document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active-design')); el.classList.add('active-design'); }
+    }
+    
+    function loadWeights() { 
+        let b = document.getElementById('weightBox'); b.innerHTML = "";
+        [0.5, 1, 1.5, 2, 3, 5].forEach((w, idx) => { 
+            let btn = document.createElement('button');
+            btn.className = "w-btn";
+            if(idx === 0) btn.classList.add('selected-w');
+            btn.onclick = function() { 
+                sW = w + ' lb'; sP = w*500; document.getElementById('priceVal').innerText = sP;
+                document.querySelectorAll('.w-btn').forEach(wb => wb.classList.remove('selected-w')); btn.classList.add('selected-w');
+            };
+            btn.innerText = w + " lb";
+            b.appendChild(btn);
+        });
+    }
+
+    function addToCart() { cart.push({ c: sCat, f: sFlavor, w: sW, p: sP, img: sImg, d: sDesign }); document.getElementById('cartCount').innerText = cart.length; alert("Added!"); }
+    function updatePayUI(el) { document.querySelectorAll('.pay-opt').forEach(p => p.classList.remove('selected')); el.classList.add('selected'); }
+    function openCart() { 
+        document.getElementById('cartModal').style.display='block'; let l = document.getElementById('cartList'), t = 0; l.innerHTML = "";
+        cart.forEach(it => { t += it.p; l.innerHTML += `<div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>${it.c} (${it.w})</span><span>₹${it.p}</span></div>`; });
+        document.getElementById('totalPrice').innerText = t;
+    }
+    function closeCart() { document.getElementById('cartModal').style.display='none'; }
+    function checkout() {
+        if(cart.length === 0) return alert("Cart empty!");
+        let m = `*NEW ORDER - ATUL CAKE*\n\n`; cart.forEach((it, i) => m += `${i+1}. ${it.c} - ${it.f}\n   Design: ${it.d}\n   Weight: ${it.w}\n   Photo: ${it.img}\n\n`);
+        m += `*Payment:* ${sPay}\n*Total:* ₹${document.getElementById('totalPrice').innerText}`;
+        window.open(`https://wa.me/919682386150?text=${encodeURIComponent(m)}`);
+    }
+</script>
+
+</body>
+</html>
